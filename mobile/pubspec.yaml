@@ -96,6 +96,7 @@ dependencies:
   media_kit: ^1.2.6
   media_kit_video: ^2.0.1
   media_kit_libs_linux: ^1.2.1
+  dbus: ^0.7.13
 
 dev_dependencies:
   auto_route_generator: ^10.5.0
