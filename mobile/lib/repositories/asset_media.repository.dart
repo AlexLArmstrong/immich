@@ -172,7 +172,7 @@ class AssetMediaRepository {
     final task = DownloadTask(
       taskId: taskId,
       url: url,
-      headers: ApiService.getRequestHeaders(),
+      headers: ApiService.getTransferHeaders(url),
       filename: displayName,
       directory: taskId,
       baseDirectory: BaseDirectory.temporary,

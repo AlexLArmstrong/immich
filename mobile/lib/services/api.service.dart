@@ -220,6 +220,9 @@ class ApiService {
     return SettingsRepository.instance.appConfig.network.customHeaders;
   }
 
+  // ignore: avoid-unused-parameters
+  static Map<String, String> getTransferHeaders(String url) => getRequestHeaders();
+
   ApiClient get apiClient => _apiClient;
 }
 

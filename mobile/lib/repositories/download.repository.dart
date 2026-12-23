@@ -6,6 +6,8 @@ import 'package:collection/collection.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/constants/constants.dart';
 import 'package:immich_mobile/domain/models/asset/base_asset.model.dart';
+import 'package:immich_mobile/domain/models/store.model.dart';
+import 'package:immich_mobile/entities/store.entity.dart';
 import 'package:immich_mobile/models/download/livephotos_medatada.model.dart';
 import 'package:immich_mobile/services/api.service.dart';
 import 'package:immich_mobile/utils/image_url_builder.dart';
@@ -75,7 +77,7 @@ class DownloadRepository {
     final length = Platform.isAndroid ? assets.length : assets.length * 2;
     final tasks = List.filled(length, _dummyTask);
     int taskIndex = 0;
-    final headers = ApiService.getRequestHeaders();
+    final headers = ApiService.getTransferHeaders(Store.get(StoreKey.serverEndpoint));
     for (final asset in assets) {
       if (!asset.isRemoteOnly) {
         continue;
