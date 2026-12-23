@@ -8,18 +8,31 @@ import 'package:immich_mobile/platform/native_sync_api.g.dart';
 import 'package:immich_mobile/platform/network_api.g.dart';
 import 'package:immich_mobile/platform/permission_api.g.dart';
 import 'package:immich_mobile/platform/remote_image_api.g.dart';
+import 'package:immich_mobile/platform/view_intent_api.g.dart';
 
-final backgroundWorkerFgServiceProvider = Provider((_) => BackgroundWorkerFgService(BackgroundWorkerFgHostApi()));
+BackgroundWorkerFgHostApi createBackgroundWorkerFgHostApi() => BackgroundWorkerFgHostApi();
+
+BackgroundWorkerLockApi createBackgroundWorkerLockApi() => BackgroundWorkerLockApi();
+
+NativeSyncApi createNativeSyncApi() => NativeSyncApi();
+
+PermissionApi createPermissionApi() => PermissionApi();
+
+ConnectivityApi createConnectivityApi() => ConnectivityApi();
+
+ViewIntentHostApi createViewIntentHostApi() => ViewIntentHostApi();
+
+final backgroundWorkerFgServiceProvider = Provider((_) => BackgroundWorkerFgService(createBackgroundWorkerFgHostApi()));
 
 final backgroundWorkerLockServiceProvider = Provider<BackgroundWorkerLockService>(
-  (_) => BackgroundWorkerLockService(BackgroundWorkerLockApi()),
+  (_) => BackgroundWorkerLockService(createBackgroundWorkerLockApi()),
 );
 
-final nativeSyncApiProvider = Provider<NativeSyncApi>((_) => NativeSyncApi());
+final nativeSyncApiProvider = Provider<NativeSyncApi>((_) => createNativeSyncApi());
 
-final permissionApiProvider = Provider<PermissionApi>((_) => PermissionApi());
+final permissionApiProvider = Provider<PermissionApi>((_) => createPermissionApi());
 
-final connectivityApiProvider = Provider<ConnectivityApi>((_) => ConnectivityApi());
+final connectivityApiProvider = Provider<ConnectivityApi>((_) => createConnectivityApi());
 
 final localImageApi = LocalImageApi();
 
