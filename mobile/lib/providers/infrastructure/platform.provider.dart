@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/domain/services/background_worker.service.dart';
 import 'package:immich_mobile/extensions/platform_extensions.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_local_image_api.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_network_api.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_platform_apis.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_remote_image_api.dart';
@@ -40,7 +41,7 @@ final permissionApiProvider = Provider<PermissionApi>((_) => createPermissionApi
 
 final connectivityApiProvider = Provider<ConnectivityApi>((_) => createConnectivityApi());
 
-final LocalImageApi localImageApi = LocalImageApi();
+final LocalImageApi localImageApi = CurrentPlatform.isLinux ? LinuxLocalImageApi() : LocalImageApi();
 
 final RemoteImageApi remoteImageApi = CurrentPlatform.isLinux ? LinuxRemoteImageApi() : RemoteImageApi();
 
