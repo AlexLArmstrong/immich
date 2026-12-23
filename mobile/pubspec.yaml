@@ -99,6 +99,10 @@ dependencies:
   dbus: ^0.7.13
   flutter_web_auth_2_platform_interface: ^5.0.0
   share_plus_platform_interface: ^5.0.2
+  flutter_map: ^8.4.0
+  vector_map_tiles: ^9.0.0-beta.13
+  latlong2: ^0.10.1
+  geolocator_linux: ^0.2.3
 
 dev_dependencies:
   auto_route_generator: ^10.5.0

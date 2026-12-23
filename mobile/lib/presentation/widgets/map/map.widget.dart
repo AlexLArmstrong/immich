@@ -10,6 +10,7 @@ import 'package:immich_mobile/domain/models/events.model.dart';
 import 'package:immich_mobile/domain/utils/event_stream.dart';
 import 'package:immich_mobile/extensions/asyncvalue_extensions.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
+import 'package:immich_mobile/extensions/platform_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/presentation/widgets/bottom_sheet/base_bottom_sheet.widget.dart';
 import 'package:immich_mobile/presentation/widgets/bottom_sheet/map_bottom_sheet.widget.dart';
@@ -92,7 +93,7 @@ class _MapViewState extends ConsumerState<MapView> {
       const CustomSourceProperties(data: {'type': 'FeatureCollection', 'features': []}),
     );
 
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || CurrentPlatform.isLinux) {
       await controller.addCircleLayer(
         MapUtils.defaultSourceId,
         MapUtils.defaultHeatMapLayerId,
