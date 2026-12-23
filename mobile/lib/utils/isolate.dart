@@ -7,6 +7,7 @@ import 'package:immich_mobile/data/store.dart';
 import 'package:immich_mobile/domain/services/log.service.dart';
 // ignore: library_prefixes
 import 'package:immich_mobile/entities/store.entity.dart' as dbStore;
+import 'package:immich_mobile/infrastructure/linux/linux_path_provider.dart';
 import 'package:immich_mobile/providers/infrastructure/cancel.provider.dart';
 import 'package:immich_mobile/utils/bootstrap.dart';
 import 'package:immich_mobile/wm_executor.dart';
@@ -33,6 +34,7 @@ Cancelable<T?> runInIsolateGentle<T>({
   return workerManagerPatch.executeGentle((onCancel) async {
     BackgroundIsolateBinaryMessenger.ensureInitialized(token);
     DartPluginRegistrant.ensureInitialized();
+    registerLinuxPathProvider();
 
     final log = Logger("IsolateLogger");
     final (dataController, apiService) = await Bootstrap.initDomain(
