@@ -20,6 +20,7 @@ import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/codegen_loader.g.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_app.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_library_watcher.dart';
 import 'package:immich_mobile/infrastructure/repositories/network.repository.dart';
 import 'package:immich_mobile/pages/common/splash_screen.page.dart';
 import 'package:immich_mobile/providers/app_life_cycle.provider.dart';
@@ -263,6 +264,7 @@ class ImmichAppState extends ConsumerState<ImmichApp> with WidgetsBindingObserve
 
     ref.read(viewIntentHandlerProvider).init();
     ref.read(shareIntentUploadProvider.notifier).init();
+    unawaited(ref.read(linuxLibraryWatcherProvider).start());
     unawaited(ref.read(assetMediaRepositoryProvider).cleanupStaleShareFiles());
   }
 
