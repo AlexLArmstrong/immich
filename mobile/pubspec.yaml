@@ -98,6 +98,7 @@ dependencies:
   media_kit_libs_linux: ^1.2.1
   dbus: ^0.7.13
   flutter_web_auth_2_platform_interface: ^5.0.0
+  share_plus_platform_interface: ^5.0.2
 
 dev_dependencies:
   auto_route_generator: ^10.5.0
