@@ -1,6 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/domain/services/background_worker.service.dart';
 import 'package:immich_mobile/extensions/platform_extensions.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_network_api.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_platform_apis.dart';
 import 'package:immich_mobile/platform/background_worker_api.g.dart';
 import 'package:immich_mobile/platform/background_worker_lock_api.g.dart';
@@ -42,4 +43,4 @@ final LocalImageApi localImageApi = LocalImageApi();
 
 final RemoteImageApi remoteImageApi = RemoteImageApi();
 
-final NetworkApi networkApi = NetworkApi();
+final NetworkApi networkApi = CurrentPlatform.isLinux ? LinuxNetworkApi.instance : NetworkApi();
