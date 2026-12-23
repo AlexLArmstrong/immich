@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.alextran.immich</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Immich (Linux port, unofficial)</name>
+  <summary>Back up, browse and share photos and videos with your Immich server</summary>
+  <developer id="app.alextran.immich.linux-port">
+    <name>Immich Linux port contributors</name>
+  </developer>
+  <description>
+    <p>
+      An unofficial Linux build of the Immich mobile app. It browses your Immich server and backs up photo and video
+      folders from this computer or phone. This build is not supported by the Immich team.
+    </p>
+  </description>
+  <launchable type="desktop-id">app.alextran.immich.desktop</launchable>
+  <url type="homepage">https://immich.app</url>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+</component>

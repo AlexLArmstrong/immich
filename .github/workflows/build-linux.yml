@@ -1,0 +1,95 @@
+name: Build Linux
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main, 'linux/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  MISE_ENV: ci
+
+jobs:
+  codegen:
+    name: Codegen
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: immich-app/devtools/actions/use-mise@e92a4508ccceb1df90266909c3d6a11346af1ca3 # use-mise-action-v3.2.5
+        with:
+          github_token: ${{ github.token }}
+          working_directory: ./mobile
+
+      - name: Install dependencies
+        run: mise //mobile:install:ci
+
+      - name: Perform codegen
+        run: mise //mobile:codegen
+
+      - name: Collect generated files
+        run: |
+          git ls-files --others --ignored --exclude-standard -- \
+            mobile/lib mobile/generated mobile/packages native/native_core/lib \
+            | grep -Ev '(^|/)(build|\.dart_tool|target|ephemeral)(/|$)' \
+            | tar -czf generated.tar.gz -T -
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated
+          path: generated.tar.gz
+          retention-days: 1
+
+  flatpak:
+    name: Flatpak (${{ matrix.arch }})
+    needs: codegen
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated
+
+      - name: Unpack generated files
+        run: tar -xzf generated.tar.gz && rm generated.tar.gz
+
+      - name: Build Flatpak
+        env:
+          IMMICH_FLATPAK_WORK: ${{ runner.temp }}/flatpak
+          IMMICH_FLATPAK_OUT: ${{ github.workspace }}/out
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mobile/linux/dev/build-flatpak.sh ${{ matrix.arch }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: immich-linux-${{ matrix.arch }}-flatpak
+          path: out/immich-linux-${{ matrix.arch }}.flatpak
+          if-no-files-found: error
