@@ -176,6 +176,7 @@ class ImmichAppState extends ConsumerState<ImmichApp> with WidgetsBindingObserve
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@drawable/notification_icon'),
         iOS: DarwinInitializationSettings(),
+        linux: LinuxInitializationSettings(defaultActionName: 'Open'),
       ),
     );
   }
