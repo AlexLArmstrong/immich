@@ -3,6 +3,7 @@ import 'package:immich_mobile/domain/services/background_worker.service.dart';
 import 'package:immich_mobile/extensions/platform_extensions.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_network_api.dart';
 import 'package:immich_mobile/infrastructure/linux/linux_platform_apis.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_remote_image_api.dart';
 import 'package:immich_mobile/platform/background_worker_api.g.dart';
 import 'package:immich_mobile/platform/background_worker_lock_api.g.dart';
 import 'package:immich_mobile/platform/connectivity_api.g.dart';
@@ -41,6 +42,6 @@ final connectivityApiProvider = Provider<ConnectivityApi>((_) => createConnectiv
 
 final LocalImageApi localImageApi = LocalImageApi();
 
-final RemoteImageApi remoteImageApi = RemoteImageApi();
+final RemoteImageApi remoteImageApi = CurrentPlatform.isLinux ? LinuxRemoteImageApi() : RemoteImageApi();
 
 final NetworkApi networkApi = CurrentPlatform.isLinux ? LinuxNetworkApi.instance : NetworkApi();
