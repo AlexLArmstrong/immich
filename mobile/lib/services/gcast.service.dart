@@ -113,6 +113,7 @@ class GCastService {
   Future<void> disconnect() async {
     onReceiverName?.call("");
     currentAssetId = null;
+    _mediaStatusPollingTimer?.cancel();
     await _gCastRepository.disconnect();
   }
 
