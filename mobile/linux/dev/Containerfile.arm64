@@ -1,0 +1,30 @@
+# Build environment for the Linux arm64 bundle (Linux phones, Raspberry Pi, arm64 laptops).
+# Flutter cannot cross-compile Linux desktop apps, so this image runs as arm64: under qemu-user on an x86_64 host
+# (slow but works), or natively on an arm64 machine or CI runner. See build-arm64.sh.
+#
+# Debian bookworm keeps glibc at 2.36, so the bundle runs on Mobian, Debian, Ubuntu 24.04, Fedora and Manjaro ARM.
+# It does NOT run on musl systems such as postmarketOS.
+FROM docker.io/library/debian:bookworm
+
+ARG FLUTTER_VERSION=3.47.9
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip xz-utils zip rsync file \
+      clang cmake ninja-build pkg-config \
+      libgtk-3-dev liblzma-dev libstdc++-12-dev \
+      libsecret-1-dev libjsoncpp-dev libclang-dev \
+      libwebkit2gtk-4.1-dev libsoup-3.0-dev \
+      libmpv-dev \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m builder
+USER builder
+WORKDIR /home/builder
+
+# rust-toolchain.toml in native/ pins the exact channel; rustup installs it on the first build.
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+ENV PATH=/home/builder/.cargo/bin:/home/builder/flutter/bin:$PATH
+
+RUN git clone --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter.git flutter \
+  && flutter config --no-analytics --enable-linux-desktop \
+  && flutter precache --linux
