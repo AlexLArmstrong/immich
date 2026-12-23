@@ -2,6 +2,8 @@ import 'package:ffi/ffi.dart';
 
 import 'src/bindings.g.dart';
 
+export 'src/bindings.g.dart' show native_core_thumbhash;
+
 String version() {
   final ptr = native_core_version();
   try {
