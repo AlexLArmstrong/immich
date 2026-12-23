@@ -48,12 +48,36 @@ class AssetMediaRepository {
   }
 
   Future<List<String>> deleteAll(List<String> ids, {bool trash = true}) async {
+    if (CurrentPlatform.isLinux) {
+      return _deleteLinuxFiles(ids, trash: trash);
+    }
     if (trash && CurrentPlatform.isAndroid && await _androidSupportsTrash()) {
       return PhotoManager.editor.android.moveToTrash(
         ids.map((e) => AssetEntity(id: e, width: 1, height: 1, typeInt: 0)).toList(),
       );
     }
     return PhotoManager.editor.deleteWithIds(ids);
+  }
+
+  Future<List<String>> _deleteLinuxFiles(List<String> ids, {required bool trash}) async {
+    final deleted = <String>[];
+    for (final id in ids) {
+      try {
+        if (trash) {
+          final result = await Process.run('gio', ['trash', '--', id]);
+          if (result.exitCode != 0) {
+            _log.warning("Could not move $id to the trash: ${result.stderr}");
+            continue;
+          }
+        } else {
+          await File(id).delete();
+        }
+        deleted.add(id);
+      } catch (e) {
+        _log.warning("Could not delete $id", e);
+      }
+    }
+    return deleted;
   }
 
   Future<bool> _restoreFromTrashById(String mediaId, int type) async {
@@ -78,6 +102,9 @@ class AssetMediaRepository {
   }
 
   Future<String?> getOriginalFilename(String id) async {
+    if (CurrentPlatform.isLinux) {
+      return p.basename(id);
+    }
     final entity = await AssetEntity.fromId(id);
     if (entity == null) {
       return null;
