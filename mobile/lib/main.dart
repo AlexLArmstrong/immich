@@ -21,10 +21,6 @@ import 'package:immich_mobile/generated/codegen_loader.g.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/infrastructure/repositories/network.repository.dart';
 import 'package:immich_mobile/pages/common/splash_screen.page.dart';
-import 'package:immich_mobile/platform/background_worker_api.g.dart';
-import 'package:immich_mobile/platform/background_worker_lock_api.g.dart';
-import 'package:immich_mobile/platform/native_sync_api.g.dart';
-import 'package:immich_mobile/platform/permission_api.g.dart';
 import 'package:immich_mobile/providers/app_life_cycle.provider.dart';
 import 'package:immich_mobile/providers/asset_viewer/share_intent_upload.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/platform.provider.dart';
@@ -61,13 +57,18 @@ void main() async {
     MapLibreMap.useHybridComposition = true;
 
     ImmichWidgetsBinding();
-    unawaited(BackgroundWorkerLockService(BackgroundWorkerLockApi()).lock());
+    unawaited(BackgroundWorkerLockService(createBackgroundWorkerLockApi()).lock());
     await EasyLocalization.ensureInitialized();
     final (dataController, apiService) = await Bootstrap.initDomain();
     await initApp();
     // Warm-up isolate pool for worker manager
     await workerManagerPatch.init(dynamicSpawning: true, isolatesCount: max(Platform.numberOfProcessors - 1, 5));
-    await migrateDatabaseIfNeeded(dataController.db, NativeSyncApi(), PermissionApi(), BackgroundWorkerFgHostApi());
+    await migrateDatabaseIfNeeded(
+      dataController.db,
+      createNativeSyncApi(),
+      createPermissionApi(),
+      createBackgroundWorkerFgHostApi(),
+    );
 
     runApp(
       ProviderScope(
