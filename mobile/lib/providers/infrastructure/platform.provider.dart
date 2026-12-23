@@ -34,8 +34,8 @@ final permissionApiProvider = Provider<PermissionApi>((_) => createPermissionApi
 
 final connectivityApiProvider = Provider<ConnectivityApi>((_) => createConnectivityApi());
 
-final localImageApi = LocalImageApi();
+final LocalImageApi localImageApi = LocalImageApi();
 
-final remoteImageApi = RemoteImageApi();
+final RemoteImageApi remoteImageApi = RemoteImageApi();
 
-final networkApi = NetworkApi();
+final NetworkApi networkApi = NetworkApi();

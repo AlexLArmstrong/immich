@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:photo_manager/photo_manager.dart' hide AssetType;
 
-final fileMediaRepositoryProvider = Provider((ref) => const FileMediaRepository());
+final fileMediaRepositoryProvider = Provider<FileMediaRepository>((ref) => const FileMediaRepository());
 
 class FileMediaRepository {
   const FileMediaRepository();
