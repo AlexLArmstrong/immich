@@ -6,6 +6,8 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:http/http.dart';
 import 'package:immich_mobile/domain/models/store.model.dart';
 import 'package:immich_mobile/entities/store.entity.dart';
+import 'package:immich_mobile/extensions/platform_extensions.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_network_api.dart';
 import 'package:immich_mobile/infrastructure/repositories/network.repository.dart';
 import 'package:immich_mobile/infrastructure/repositories/settings.repository.dart';
 import 'package:immich_mobile/utils/debug_print.dart';
@@ -220,8 +222,9 @@ class ApiService {
     return SettingsRepository.instance.appConfig.network.customHeaders;
   }
 
-  // ignore: avoid-unused-parameters
-  static Map<String, String> getTransferHeaders(String url) => getRequestHeaders();
+  static Map<String, String> getTransferHeaders(String url) => CurrentPlatform.isLinux
+      ? {...getRequestHeaders(), ...LinuxNetworkApi.instance.headersFor(Uri.parse(url))}
+      : getRequestHeaders();
 
   ApiClient get apiClient => _apiClient;
 }
