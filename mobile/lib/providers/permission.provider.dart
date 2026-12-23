@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:immich_mobile/extensions/platform_extensions.dart';
 import 'package:immich_mobile/platform/permission_api.g.dart' as pm;
 import 'package:immich_mobile/providers/infrastructure/platform.provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -18,12 +19,18 @@ class NotificationPermissionNotifier extends StateNotifier<PermissionStatus> {
   /// Requests the notification permission
   /// Note: In Android, this is always granted
   Future<PermissionStatus> requestNotificationPermission() async {
+    if (CurrentPlatform.isLinux) {
+      return state = PermissionStatus.granted;
+    }
     final permission = await Permission.notification.request();
     state = permission;
     return permission;
   }
 
   Future<PermissionStatus> getNotificationPermission() async {
+    if (CurrentPlatform.isLinux) {
+      return state = PermissionStatus.granted;
+    }
     final status = await Permission.notification.status;
     state = status;
     return status;

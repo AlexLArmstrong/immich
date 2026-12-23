@@ -15,6 +15,8 @@ ThemeData getThemeData({required ColorScheme colorScheme, required Locale locale
 
   return ThemeData(
     useMaterial3: true,
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     brightness: colorScheme.brightness,
     colorScheme: colorScheme,
     primaryColor: colorScheme.primary,

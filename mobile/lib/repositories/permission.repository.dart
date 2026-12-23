@@ -15,11 +15,13 @@ class DevicePermissionRepository {
 
   const DevicePermissionRepository(this._permissionApi);
 
+  static bool get _alwaysGranted => CurrentPlatform.isLinux;
+
   Future<DevicePermissionStatus> getStatus(DevicePermission permission) async =>
-      (await permission.handler.status).toDevicePermissionStatus();
+      _alwaysGranted ? DevicePermissionStatus.granted : (await permission.handler.status).toDevicePermissionStatus();
 
   Future<DevicePermissionStatus> request(DevicePermission permission) async =>
-      (await permission.handler.request()).toDevicePermissionStatus();
+      _alwaysGranted ? DevicePermissionStatus.granted : (await permission.handler.request()).toDevicePermissionStatus();
 
   // TODO(shenlong): Move this to it's own device info repo
   Future<int> getAndroidSdkVersion() async {
@@ -31,23 +33,33 @@ class DevicePermissionRepository {
     return androidInfo.version.sdkInt;
   }
 
-  Future<bool> hasLocationWhenInUsePermission() => ph.Permission.locationWhenInUse.isGranted;
+  Future<bool> hasLocationWhenInUsePermission() async =>
+      _alwaysGranted || await ph.Permission.locationWhenInUse.isGranted;
 
   Future<bool> requestLocationWhenInUsePermission() async {
+    if (_alwaysGranted) {
+      return true;
+    }
     final result = await ph.Permission.locationWhenInUse.request();
     return result.isGranted;
   }
 
-  Future<bool> hasLocationAlwaysPermission() {
-    return ph.Permission.locationAlways.isGranted;
+  Future<bool> hasLocationAlwaysPermission() async {
+    return _alwaysGranted || await ph.Permission.locationAlways.isGranted;
   }
 
   Future<bool> requestLocationAlwaysPermission() async {
+    if (_alwaysGranted) {
+      return true;
+    }
     final result = await ph.Permission.locationAlways.request();
     return result.isGranted;
   }
 
-  Future<bool> openSettings() {
+  Future<bool> openSettings() async {
+    if (_alwaysGranted) {
+      return false;
+    }
     return ph.openAppSettings();
   }
 
