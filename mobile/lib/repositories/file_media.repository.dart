@@ -1,9 +1,13 @@
 import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:immich_mobile/extensions/platform_extensions.dart';
+import 'package:immich_mobile/infrastructure/linux/linux_file_media_repository.dart';
 import 'package:photo_manager/photo_manager.dart' hide AssetType;
 
-final fileMediaRepositoryProvider = Provider<FileMediaRepository>((ref) => const FileMediaRepository());
+final fileMediaRepositoryProvider = Provider<FileMediaRepository>(
+  (ref) => CurrentPlatform.isLinux ? const LinuxFileMediaRepository() : const FileMediaRepository(),
+);
 
 class FileMediaRepository {
   const FileMediaRepository();

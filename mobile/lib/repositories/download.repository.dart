@@ -8,6 +8,7 @@ import 'package:immich_mobile/constants/constants.dart';
 import 'package:immich_mobile/domain/models/asset/base_asset.model.dart';
 import 'package:immich_mobile/domain/models/store.model.dart';
 import 'package:immich_mobile/entities/store.entity.dart';
+import 'package:immich_mobile/extensions/platform_extensions.dart';
 import 'package:immich_mobile/models/download/livephotos_medatada.model.dart';
 import 'package:immich_mobile/services/api.service.dart';
 import 'package:immich_mobile/utils/image_url_builder.dart';
@@ -24,6 +25,10 @@ class DownloadRepository {
     updates: Updates.statusAndProgress,
   );
   static final _dummyMetadata = {'part': LivePhotosPart.image.index, 'id': ''};
+
+  static final _baseDirectory = CurrentPlatform.isLinux
+      ? BaseDirectory.applicationSupport
+      : BaseDirectory.applicationDocuments;
 
   void Function(TaskStatusUpdate)? onImageDownloadStatus;
 
@@ -74,7 +79,8 @@ class DownloadRepository {
       return Future.value(const []);
     }
 
-    final length = Platform.isAndroid ? assets.length : assets.length * 2;
+    final stillOnly = Platform.isAndroid || CurrentPlatform.isLinux;
+    final length = stillOnly ? assets.length : assets.length * 2;
     final tasks = List.filled(length, _dummyTask);
     int taskIndex = 0;
     final headers = ApiService.getTransferHeaders(Store.get(StoreKey.serverEndpoint));
@@ -92,13 +98,14 @@ class DownloadRepository {
       // to avoid downloading the video part
       final isAndroidMotionPhoto = asset.name.contains(".MP");
 
-      if (Platform.isAndroid || livePhotoVideoId == null || isVideo || isAndroidMotionPhoto) {
+      if (stillOnly || livePhotoVideoId == null || isVideo || isAndroidMotionPhoto) {
         tasks[taskIndex++] = DownloadTask(
           taskId: id,
           url: url,
           headers: headers,
           filename: asset.name,
           updates: Updates.statusAndProgress,
+          baseDirectory: _baseDirectory,
           group: isVideo ? kDownloadGroupVideo : kDownloadGroupImage,
         );
         continue;
@@ -112,6 +119,7 @@ class DownloadRepository {
         headers: headers,
         filename: asset.name,
         updates: Updates.statusAndProgress,
+        baseDirectory: _baseDirectory,
         group: kDownloadGroupLivePhoto,
         metaData: json.encode(_dummyMetadata),
       );
@@ -123,6 +131,7 @@ class DownloadRepository {
         headers: headers,
         filename: asset.name.toUpperCase().replaceAll(RegExp(r"\.(JPG|HEIC)$"), '.MOV'),
         updates: Updates.statusAndProgress,
+        baseDirectory: _baseDirectory,
         group: kDownloadGroupLivePhoto,
         metaData: json.encode(_dummyMetadata),
       );
