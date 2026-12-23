@@ -6,6 +6,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "web_auth.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -15,6 +16,7 @@ struct _MyApplication {
   FlMethodChannel* open_channel;
   // Dart hides the window to finish a backup after it was closed.
   FlMethodChannel* window_channel;
+  FlMethodChannel* web_auth_channel;
   // Started with --background (at login): the window stays hidden until the app is opened.
   gboolean launched_hidden;
   gboolean hidden;
@@ -149,6 +151,9 @@ static void create_window(MyApplication* self) {
   fl_method_channel_set_method_call_handler(
       self->window_channel, window_channel_method_cb, self, nullptr);
 
+  self->web_auth_channel = web_auth_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)), window);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -232,6 +237,7 @@ static void my_application_dispose(GObject* object) {
   g_clear_pointer(&self->opened_files, g_ptr_array_unref);
   g_clear_object(&self->open_channel);
   g_clear_object(&self->window_channel);
+  g_clear_object(&self->web_auth_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
