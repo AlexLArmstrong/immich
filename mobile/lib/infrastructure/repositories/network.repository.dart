@@ -22,7 +22,7 @@ class NetworkRepository {
     if (Platform.isIOS) {
       final session = URLSession.fromRawPointer(clientPointer.cast());
       _client = CupertinoClient.fromSharedSession(session);
-    } else {
+    } else if (Platform.isAndroid) {
       _client = OkHttpClient.fromJniGlobalRef(
         clientPointer,
         configuration: const OkHttpClientConfiguration(
@@ -31,6 +31,8 @@ class NetworkRepository {
           writeTimeout: Duration(seconds: 60),
         ),
       );
+    } else {
+      throw UnsupportedError('No native HTTP client on ${Platform.operatingSystem}');
     }
   }
 
@@ -46,9 +48,10 @@ class NetworkRepository {
     if (Platform.isIOS) {
       final session = URLSession.fromRawPointer(_clientPointer!.cast());
       return CupertinoWebSocket.connectWithSession(session, uri, protocols: protocols);
-    } else {
+    } else if (Platform.isAndroid) {
       return OkHttpWebSocket.connectFromJniGlobalRef(_clientPointer!, uri, protocols: protocols);
     }
+    throw UnsupportedError('No native WebSocket on ${Platform.operatingSystem}');
   }
 
   /// Returns a shared HTTP client that uses native SSL configuration.
