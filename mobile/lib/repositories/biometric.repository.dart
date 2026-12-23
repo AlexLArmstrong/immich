@@ -3,7 +3,7 @@ import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/models/auth/biometric_status.model.dart';
 import 'package:local_auth/local_auth.dart';
 
-final biometricRepositoryProvider = Provider((ref) => BiometricRepository(LocalAuthentication()));
+final biometricRepositoryProvider = Provider<BiometricRepository>((ref) => BiometricRepository(LocalAuthentication()));
 
 class BiometricRepository {
   final LocalAuthentication _localAuth;
